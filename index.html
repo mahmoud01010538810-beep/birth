@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For ahlaa nahanehooooo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: #000;
+            font-family: 'Cairo', sans-serif;
+            color: #fff;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding-bottom: 120px; 
+        }
+
+        /* خلفية القلوب المتحركة البينك - تطلع علطول وبسرعة انسيابية */
+        .heart-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .heart {
+            position: absolute;
+            color: #ff69b4;
+            animation: floatUpStraight 3.5s linear infinite;
+            opacity: 0.8;
+            filter: drop-shadow(0 0 6px #ff69b4);
+        }
+
+        @keyframes floatUpStraight {
+            0% {
+                transform: translateY(105vh) scale(0.5);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1.4);
+                opacity: 0;
+            }
+        }
+
+        /* شاشة الباسورد المعدلة */
+        #locked-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .lock-card {
+            background: rgba(20, 20, 20, 0.95);
+            border: 2px solid #ff69b4;
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(255, 105, 180, 0.4);
+            max-width: 450px;
+            width: 100%;
+        }
+
+        .lock-card h1 { font-size: 28px; margin-bottom: 25px; text-shadow: 0 0 10px #ff69b4; color: #ff69b4; }
+
+        .password-input {
+            padding: 12px 20px;
+            font-size: 20px;
+            border-radius: 30px;
+            border: 2px solid #ff69b4;
+            background: #000;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 25px;
+            width: 100%;
+            outline: none;
+            box-shadow: inset 0 0 5px rgba(255,105,180,0.5);
+        }
+
+        .unlock-btn {
+            background: #ff69b4;
+            color: white;
+            padding: 12px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px #ff69b4;
+        }
+
+        /* حاوية المحتوى الرئيسي */
+        #main-content {
+            display: none;
+            width: 100%;
+            max-width: 700px;
+            padding: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* نظام الصفحات */
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* الكروت الموحدة لكل الصفحات */
+        .section-card {
+            background: rgba(15, 15, 15, 0.9);
+            border: 2px solid #ff69b4;
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 25px;
+            box-shadow: 0 0 15px rgba(255, 105, 180, 0.15);
+            text-align: center;
+        }
+
+        .welcome-title {
+            font-size: 30px;
+            color: #ff69b4;
+            text-shadow: 0 0 10px #ff69b4;
+            margin-bottom: 10px;
+        }
+
+        .slide-title {
+            font-size: 22px;
+            color: #ff69b4;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #ff69b4;
+            padding-bottom: 5px;
+            display: inline-block;
+        }
+
+        .content-flex {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .img-container {
+            width: fit-content; /* الفريم هينكمش على مقاس الصورة بالظبط */
+            max-width: 100%;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 4px solid #fff;
+            box-shadow: 0 0 15px rgba(255,255,255,0.2);
+            display: inline-block; /* عشان ياخد العرض المظبوط */
+            background: transparent; /* لغيت أي خلفية سودا */
+        }
+
+        .img-container img { 
+            max-width: 380px; /* ده أقصى عرض للصورة عشان متبقاش ضخمة */
+            width: 100%;
+            height: auto; /* الارتفاع هيظبط تلقائي مع أبعاد الصورة الأصلية */
+            display: block;
+        }
+        .caption-text { font-size: 22px; color: #fff; font-weight: bold; margin-top: 10px; }
+
+        /* مستطيل التنقل السفلي */
+        .nav-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 15, 15, 0.95);
+            border: 2px solid #ff69b4;
+            border-radius: 40px;
+            padding: 10px 20px;
+            display: flex;
+            gap: 15px;
+            box-shadow: 0 0 20px rgba(255, 105, 180, 0.3);
+            z-index: 1001;
+            width: 92%;
+            max-width: 500px;
+            justify-content: space-around;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: #aaa;
+            padding: 8px 16px;
+            font-size: 16px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn.active {
+            background: #ff69b4;
+            color: #fff;
+            box-shadow: 0 0 10px #ff69b4;
+        }
+
+        /* ستايل الظرف الأبيض الكبير */
+        .envelope-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            cursor: pointer;
+        }
+
+        .big-envelope {
+            font-size: 120px; /* ظرف كبير وحجمه واضح */
+            color: #ffffff; /* لون أبيض */
+            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.3));
+            transition: transform 0.3s ease;
+        }
+
+        .envelope-wrapper:hover .big-envelope {
+            transform: scale(1.1) rotate(3deg); /* حركة خفيفة لما تقف عليه */
+        }
+
+        .click-hint {
+            color: #fff;
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 0 0 8px #ff69b4;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* ستايل الرسالة المتظبط جوه الصندوق الأسود */
+        .letter-box {
+            background: #000;
+            color: #ffb6c1;
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #ff69b4;
+            text-align: center;
+            font-size: 15px;
+            line-height: 2;
+            margin-top: 15px;
+            display: none;
+            box-shadow: 0 0 25px rgba(255, 105, 180, 0.4);
+            animation: scaleIn 0.5s ease forwards;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+
+        .audio-control {
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            background: #ff69b4;
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 1002;
+            box-shadow: 0 0 10px #ff69b4;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- الأغنية الخلفية -->
+    <audio id="birthdayAudio" loop>
+        <source src="birthday-song.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- زر كتم الصوت الثابت -->
+    <div class="audio-control" onclick="toggleAudio()" id="audioBtn" style="display: none;">
+        <i class="fa-solid fa-music"></i>
+    </div>
+    <!-- شاشة الباسورد المعدلة (بدون الجملة وبـ placeholder الجديد) -->
+    <div id="locked-overlay">
+        <div class="lock-card">
+            <h1>🎉 For ahlaa nahanehooooo 🎉</h1>
+            <input type="text" id="passInput" class="password-input" placeholder="" onkeydown="if(event.key==='Enter') checkPass()">
+            <button onclick="checkPass()" class="unlock-btn">   افتح يا سمسم✨</button>
+        </div>
+    </div>
+
+    <!-- الحاوية الأساسية للمحتوى المكون من 3 صفحات المتنقلة -->
+    <div id="main-content">
+        
+        <!-- ================= الصفحة الأولى: رحلة العمر ================= -->
+        <div id="page1" class="page active">
+            <div class="section-card">
+                <h1 class="welcome-title">كل سنة وانت طيبة ي احلا ميسسس ❤️</h1>
+                <p style="color: #aaa;">رحلة الكتكوت اللي كبر وبقى أحلا مس واخت  في الدنيا❤️❤️</p>
+            </div>
+
+            <div class="section-card">
+                <span class="slide-title">الكتكوت الصغير 🐥</span>
+                <div class="content-flex">
+                    <div class="img-container"><img src="photo1.jpg" alt="1"></div>
+                    <div class="caption-text">احلا كتكوت نور الدنيا🥺يخلاثوو</div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <span class="slide-title">كبرنا شوى صغنتتين</span>
+                <div class="content-flex">
+                    <div class="img-container"><img src="photo2.jpg" alt="2"></div>
+                    <div class="caption-text">الكتكوت صار دجاجه وكبر شوى</div>
+                </div>
+            </div>
+            <!-- الكرت الجديد اللي طلبته -->
+            <div class="section-card">
+                <span class="slide-title">كبرنا خالثثث 🎒</span>
+                <div class="content-flex">
+                    <div class="img-container"><img src="photo_school.jpg" alt="school"></div>
+                    <div class="caption-text">ي خلاثو كبر وراح عل المدرسه</div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <span class="slide-title">الكتكوت بيفرح 🥳✨👰</span>
+                <div class="content-flex">
+                    <div class="img-container"><img src="photo3.jpg" alt="3"></div>
+                    <div class="caption-text">كبر الكتكوت وبقا عروسس🥳🥳</div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <span class="slide-title">زادت المسؤليه وصرت مامي👩‍👦</span>
+                <div class="content-flex">
+                    <div class="img-container"><img src="photo4.jpg" alt="4"></div>
+                    <div class="caption-text">يخلاثو أحلى مامي في الدنيا كلها ❤️🥺</div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <span class="slide-title">Noww🥺 </span>
+                <div class="content-flex">
+                    <div class="img-container"><img src="photo5.jpg" alt="5"></div>
+                    <div class="caption-text"> اجمل واحلا حدا بكل الدنيا❤️❤️</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= الصفحة الثانية: التغفيلات ================= -->
+        <div id="page2" class="page">
+            <div class="section-card" style="background: linear-gradient(135deg, #000 0%, #3a051d 100%);">
+                <h1 style="font-size: 30px; color: #ff69b4; text-shadow: 0 0 10px #ff69b4;">استعنا عل الشقى بالله 😂</h1>
+                <p style="color: #eee; margin-top: 5px;"> </p>
+            </div>
+
+            <div class="section-card">
+                <div class="content-flex">
+                    <div class="img-container"><img src="tagfeela1.jpg" alt="تغفيلة 1"></div>
+                    <div class="caption-text">يارب اكرمني يارب🤲</div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="content-flex">
+                    <div class="img-container"><img src="tagfeela2.jpg" alt="تغفيلة 2"></div>
+                    <div class="caption-text">اخص عليك بتكسف🤭🤭</div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="content-flex">
+                    <div class="img-container"><img src="tagfeela3.jpg" alt="تغفيلة 3"></div>
+                    <div class="caption-text">الفرج من عندك يارب🤲😂</div>
+                </div>
+            </div>
+            <div class="section-card">
+                <div class="content-flex">
+                    <div class="img-container"><img src="tagfeela4.jpg" alt="تغفيلة 4"></div>
+                    <div class="caption-text">وااااوووو</div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="content-flex">
+                    <div class="img-container"><img src="tagfeela5.jpg" alt="تغفيلة 5"></div>
+                    <div class="caption-text">انا صح</div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="content-flex">
+                    <div class="img-container"><img src="tagfeela6.jpg" alt="تغفيلة 6"></div>
+                    <div class="caption-text">ولا هبلعك يالااااا 😂😂😂</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= الصفحة الثالثة: الرسالة السريّة ================= -->
+        <!-- ================= الصفحة الثالثة: الرسالة السريّة مع تأثير الانفجار ================= -->
+        <div id="page3" class="page">
+            <div class="section-card" style="border: none; background: transparent; box-shadow: none;">
+                
+                <!-- الظرف الأبيض الكبير -->
+                <div class="envelope-wrapper" id="envelopeContainer" onclick="openLetterWithConfetti()">
+                    <div class="big-envelope"><i class="fa-solid fa-envelope"></i></div>
+                    <p class="click-hint">اضغط هنا 💌</p>
+                </div>
+                
+                <!-- الرسالة -->
+                <div id="secretLetter" class="letter-box">
+                    <p style="white-space: pre-line; color: #ffb6c1;">
+                    😂😂😂 كل سنه وانت طيبه ي احلا واجمل مس نها في الدنيا 😂😂😂
+
+                    اسف عل التغفيلات دي بس انت عارفه انك حبيبي 🥰😂
+                    والله يمس انت اكتر من اخت بالنسبالي وانت عارفه انت عندي ايههه ❤️
+
+                    يارب تكون سنه سعيده عليك ي مس وتبقي طيوبههه يارب 🤲
+                    انت طيوبه بس ابقي طيوبه اكتر يعني العيال مش مستحمله 😂 متبقيش شريره 😂🥰
+
+                    مع ان الي يعرفك برا الشغل هيعرف انك لذوذه وطيوبه ومفيش اطيب منك اصلا 🥳
+                    🎉 haaby birthday meeeesss 🎉
+
+                    وعقبال سنين كتير يارب وانت بخير وصحه وتفرحي بولادك يارب وتشوفيهم احلا عرايس ♥️♥️
+                    </p>
+                </div>
+
+            </div>
+        </div>
+        <!-- مستطيل التنقل السفلي (Tabs Bar) -->
+        <div class="nav-container">
+            <button class="nav-btn active" onclick="switchPage(1, this)">
+                <i class="fa-solid fa-images"></i> رحلة العمر
+            </button>
+            <button class="nav-btn" onclick="switchPage(2, this)">
+                <i class="fa-solid fa-face-laugh-squint"></i> التغفيلات
+            </button>
+
+            <button class="nav-btn" onclick="switchPage(3, this); document.getElementById('secretLetter').style.display='none'; document.getElementById('envelopeContainer').style.display='flex';">
+    <i class="fa-solid fa-heart"></i> الرسالة
+</button>
+        </div>
+
+    </div>
+
+    <!-- حاوية القلوب الطائرة الانسيابية المستمرة -->
+    <div class="heart-bg" id="heartContainer"></div>
+
+    <script>
+        function checkPass() {
+            const input = document.getElementById('passInput').value.trim();
+            if(input === "22/6/1997" || input === "22/06/1997") {
+                document.getElementById('locked-overlay').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+                document.getElementById('audioBtn').style.display = 'flex';
+                
+                const audio = document.getElementById('birthdayAudio');
+                audio.play().catch(function(e) { console.log("Audio interaction handled."); });
+                
+                setInterval(createHeart, 120);
+            } else {
+                alert("الباسورد غلط يا مس! ركزي كدا وافتكري تاريخ ميلادك الصح 😂❤️");
+            }
+        }
+
+        function switchPage(pageNumber, btn) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(p => p.classList.remove('active'));
+            
+            const btns = document.querySelectorAll('.nav-btn');
+            btns.forEach(b => b.classList.remove('active'));
+            
+            document.getElementById('page' + pageNumber).classList.add('active');
+            btn.classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function openLetter() {
+            document.getElementById('secretLetter').style.display = 'block';
+            document.getElementById('envelopeContainer').style.display = 'none';
+        }
+
+        function toggleAudio() {
+            const audio = document.getElementById('birthdayAudio');
+            const btn = document.getElementById('audioBtn');
+            if (audio.paused) {
+                audio.play();
+                btn.innerHTML = '<i class="fa-solid fa-music"></i>';
+            } else {
+                audio.pause();
+                btn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
+            }
+        }
+
+        function createHeart() {
+            const container = document.getElementById('heartContainer');
+            if(!container) return;
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '<i class="fa-solid fa-heart"></i>';
+            
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = (Math.random() * 1.5 + 2) + "s"; 
+            heart.style.fontSize = (Math.random() * 16 + 12) + "px"; 
+            
+            container.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 3500);
+        }
+        function openLetterWithConfetti() {
+    // تشغيل الزواق
+    if (typeof confetti === 'function') {
+        confetti({
+            particleCount: 150,
+            spread: 80,
+            origin: { y: 0.6 },
+            colors: ['#ff69b4', '#ffb6c1', '#ffffff', '#ff1493', '#ffd700']
+        });
+    }
+
+    // إظهار الرسالة وإخفاء الظرف
+    document.getElementById('secretLetter').style.display = 'block';
+    document.getElementById('envelopeContainer').style.display = 'none';
+}
+    </script>
+</body>
+</html>
